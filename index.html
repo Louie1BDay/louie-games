@@ -138,7 +138,8 @@ nav a:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
   <b class="f" style="font-size:18px">Host screen</b>
   <span class="pill" id="netst">Connecting…</span>
   <span>Room code <b id="rcode" style="font-size:20px;letter-spacing:2px">----</b></span>
-  <button id="newcode" type="button">New code</button>
+  <label for="rcin" class="small" style="margin:0">Your own code</label><input id="rcin" maxlength="8" placeholder="e.g. LOUIE" autocapitalize="characters" autocomplete="off" style="width:130px;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);text-transform:uppercase;min-height:44px"><button id="setcode" type="button">Use this code</button>
+  <button id="newcode" type="button">Random code</button>
   <div class="bzrow"><b>Big screen</b><span class="pill" id="tvst">Not connected</span><button id="copytv" type="button">Copy big screen link</button><button id="bescreen" type="button">Make this device the big screen</button>
   <label for="isnd">Sound plays on</label>
   <select id="isnd"><option value="tv">the big screen</option><option value="host">this device</option></select></div>
@@ -743,7 +744,13 @@ $('#bescreen').addEventListener('click',()=>{const u=linkFor('display');const sa
 $('#exit').addEventListener('click',()=>{location.href=base+'#rhymes'});
 const copyBtn=(id,label,h)=>$(id).addEventListener('click',e=>{try{navigator.clipboard.writeText(linkFor(h)).then(()=>{e.target.textContent='Copied!';setTimeout(()=>e.target.textContent=label,2000)}).catch(()=>{e.target.textContent='Copy failed'})}catch(x){}});
 copyBtn('#copytv','Copy big screen link','display');
-let armNew=0;$('#newcode').addEventListener('click',e=>{if(!armNew){armNew=1;e.target.textContent='Click again: phones must rejoin';setTimeout(()=>{armNew=0;e.target.textContent='New code'},3000);return}armNew=0;e.target.textContent='New code';code=mkCode();st.set('room',code);history.replaceState(null,'',base+location.hash);hostLinks();startHost()});
+function useCode(c){code=c;st.set('room',code);history.replaceState(null,'',base+location.hash);hostLinks();startHost()}
+let armNew=0;$('#newcode').addEventListener('click',e=>{if(!armNew){armNew=1;e.target.textContent='Click again: phones must rejoin';setTimeout(()=>{armNew=0;e.target.textContent='Random code'},3000);return}armNew=0;e.target.textContent='Random code';useCode(mkCode())});
+$('#setcode').addEventListener('click',e=>{const c=$('#rcin').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,8);
+  if(c.length<4){e.target.textContent='Use 4 to 8 letters';setTimeout(()=>e.target.textContent='Use this code',2500);return}
+  if(c===code){e.target.textContent='Already using it';setTimeout(()=>e.target.textContent='Use this code',2000);return}
+  $('#rcin').value='';useCode(c)});
+$('#rcin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#setcode').click()});
 $('#qrtv').addEventListener('click',e=>{qrOn=!qrOn;e.target.textContent=qrOn?'Hide buzzer QR on big screen':'Show buzzer QR on big screen';sync()});
 $('#go').addEventListener('click',()=>{actx();document.body.classList.add('started');try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}requestAnimationFrame(()=>{wheelW.draw();wheelP.draw();wheelP2.draw()})});
 
